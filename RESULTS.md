@@ -15,16 +15,16 @@ Every result behind the two-page write-up, in tables. Each section has one table
 
 Support/oppose questions the model never trained on. Baselines are on the 24 locked questions.
 
-| | All adults | The parties | Who error | Right party ahead |
+| | The parties | Who error | Right party ahead | All adults |
 |---|---|---|---|---|
-| **Fine-tuned model, locked questions (24)** | **9.2** | **10.0** | **3.6** | **23 of 24** |
-| Fine-tuned model, development questions (48) | 9.2 | 10.3 | 3.9 | 47 of 47 |
-| Base model (before fine-tuning, same prompt and pipeline) | 9.8 | 17.0 | 12.6 | 63% |
-| Corrected base model (its answers passed through a linear correction fitted on the trained questions) | 11.0 | 14.7 | 8.1 | 90% |
-| The same correction on a second small model (Qwen2.5-1.5B-Instruct) | 12.5 | 17.1 | 10.2 | 72% |
-| Training average (each group's average answer over the trained questions; the same for every new question) | 11.1 | 18.7 | 13.6 | 38% |
-| True answer for all adults given to every party (a yardstick, not a method) | 0 | 12.9 | 12.9 | |
-| Reference only: a large model asked from memory (the CES results were public before it was trained) | 4.9 | 5.2 | 2.5 | 100% |
+| **Fine-tuned model, locked questions (24)** | **10.0** | **3.6** | **23 of 24** | **9.2** |
+| Fine-tuned model, development questions (48) | 10.3 | 3.9 | 47 of 47 | 9.2 |
+| Base model (before fine-tuning, same prompt and pipeline) | 17.0 | 12.6 | 63% | 9.8 |
+| Corrected base model (its answers passed through a linear correction fitted on the trained questions) | 14.7 | 8.1 | 90% | 11.0 |
+| The same correction on a second small model (Qwen2.5-1.5B-Instruct) | 17.1 | 10.2 | 72% | 12.5 |
+| Training average (each group's average answer over the trained questions; the same for every new question) | 18.7 | 13.6 | 38% | 11.1 |
+| True answer for all adults given to every party (a yardstick, not a method) | 12.9 | 12.9 | | 0 |
+| Reference only: a large model asked from memory (the CES results were public before it was trained) | 5.2 | 2.5 | 100% | 4.9 |
 
 - **The parties:** 10.0 against 14.7 for the best small-model baseline. The lead of 4.7 points is more than three times what two trainings differ by. Question by question, the fine-tuned model is closer than both corrected baselines on 15 of the 24.
 - **All adults:** 9.2 against 11.1 for the training average is a difference of 1.9, where two trainings differ by 1.6. Not shown. Question by question it is closer than the constant on 14 of 24.
@@ -77,6 +77,7 @@ The 24 locked questions, every single group. "No pattern" is the error of giving
 
 - **The error a user receives is nearly flat across groups** (8.5 to 11.1). Most of every group's error is the shared miss on how popular the proposal is.
 - **The party pattern is learned far better than the demographic one.** For the two parties the who error is about a quarter of "no pattern" (4.2 of 17.4; 4.5 of 19.4). For Black respondents and the youngest it is still about two thirds (5.2 of 7.0; 5.1 of 8.0).
+- **Groups come out in the right order.** Of the pairs of groups that truly differ by more than 5 points, the model has the right one ahead in 98% for parties, 99% for age groups, 98% for education levels and 90% for race groups (development questions).
 - **Against the base model, fine-tuning is ahead in 21 of the 22 groups** (not for "high school or less"), and in all 22 on the development questions.
 - **A weak spot: people whose party and ideology pull apart.** Among the 24 party-by-ideology cells the error runs from 7.2 (very liberal Democrats) to 14.0, with one cell at 19.2 (very liberal Republicans, 119 respondents). The model is worse than the base model for liberal Republicans (12.9 against 9.2), very liberal Republicans (19.2 against 12.9) and very conservative Democrats (9.8 against 9.0), and on the development questions too. These cells have 100 to 400 respondents, so their true figures are themselves less exact.
 
@@ -165,7 +166,21 @@ Each on development questions, one training unless said.
 | Stretching all answers away from the middle | Worse on held-out grids: 9.2 became 10.4 |
 | Warning signs that need no truth (the two option orders disagree, two trainings disagree, and others) | In development none was usable: the model is stably wrong (both trainings say about 70% for a proposal with 91% support). Of two re-read once on the locked questions, one held (a small predicted gap between the parties marks a doubtful answer): a candidate, no more |
 
-## 10. What the evidence rests on
+## 10. Does the model use what it is given?
+
+Development questions.
+
+| Check | Result |
+|---|---|
+| The answer options shown in reverse order (the same 1,000 built people) | The same error: 11.4 for the parties against 11.8 |
+| Option names never trained on ("In favor", "Against"), another lead-in, a scale merged into fewer steps | The error moves by under 0.3 points (one part, one training) |
+| The question reworded | The answer for all adults moves by 1.9 points on average (7.6 at most; one part, rewordings written by the author) |
+| Each person given another respondent's description | The model can no longer tell supporters from opponents. The chance that it gives a random supporter a higher probability of support than a random opponent is 0.71 to 0.80 with the person's own description, and 0.49 and 0.50 with someone else's (0.5 is a coin flip) |
+| An earlier model, trained with the options always in the survey's order | With the options reversed it failed: its who error rose from 4.6 to 8.3 and 10.4 |
+
+So a third of the training examples show the same answer in another form, and the tool asks every question in both option orders and averages them: the two orders still differ by 2.3 points on average.
+
+## 11. What the evidence rests on
 
 - **A small test.** 72 support/oppose questions in nine grids of one survey; 24 of them locked. Half of the 48 development questions are one grid.
 - **One training per locked part.** "Two trainings differ by" comes from two development parts.

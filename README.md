@@ -20,29 +20,87 @@ Answer:
 The model's probabilities of the letters `A` and `B` are its answer. It is trained so that they equal the real shares
 (33% of Republicans support this proposal).
 
-**The result in short.** 24 support/oppose questions from parts of the survey the model never trained on, set aside
-and scored once after the method was fixed. The error is the distance between the predicted and the true percentage,
-in points:
+## What it is good for
 
-| | All adults | The three parties | Right party ahead |
+**Telling who is for and who is against a proposal it has never seen.** The test: 24 support/oppose questions from
+blocks of the survey that were kept out of training, set aside, and scored once after the method was fixed.
+
+| On the 24 unseen questions | Fine-tuned model | The same model before fine-tuning | Best baseline without fine-tuning | A constant guess |
+|---|---|---|---|---|
+| Right party ahead (which of Democrats and Republicans is more in favour) | **23 of 24** | 63% | 90% | 38% |
+| Who error: how far off the differences between the parties are, in points | **3.6** | 12.6 | 8.1 | 13.6 |
+| Error for Democrats, Independents and Republicans, in points | **10.0** | 17.0 | 14.7 | 18.7 |
+
+The best baseline is the same model before fine-tuning with a linear correction fitted on the trained questions. The
+constant guess is each group's average answer over the trained questions. The who error is the error left for the
+parties once the answer for all adults is set to the truth: it measures the differences between groups alone.
+
+Three of the 24 questions, as the share who support (true → model):
+
+| Unseen question | Democrats | Independents | Republicans |
 |---|---|---|---|
-| **Fine-tuned model** | **9.2** | **10.0** | **23 of 24** |
-| The same model before fine-tuning, plus a fitted correction (the strongest small-model baseline) | 11.0 | 14.7 | 90% |
-| The same model before fine-tuning | 9.8 | 17.0 | 63% |
-| A constant: the average answer of the trained questions | 11.1 | 18.7 | 38% |
+| Permanent resident status for children of immigrants brought to the US by their parents | 90 → 88 | 70 → 72 | 49 → 49 |
+| Raise the corporate income tax rate from 21 percent to 28 percent | 83 → 76 | 54 → 49 | 33 → 33 |
+| Repeal the Affordable Care Act | 19 → 24 | 42 → 47 | 67 → 72 |
 
-- **It learns who differs from whom.** For Democrats, Independents and Republicans it is about 5 points closer than the
-  best baseline, and ahead in all four blocks of questions.
-- **It does not learn how popular a new proposal is.** For all adults it is not shown to beat a constant guess (two
-  training runs differ by up to 1.6 points), and a proposal nearly everyone supports comes out far too low.
-- **So use it to compare groups, not for a headline percentage.** The tool gives a range around the overall share and
-  can take in real answers.
+These are three it gets right. Over all 24, half are within 8 points for the parties, and the worst is 30 points off
+(section 5).
+
+- **Groups come out in the right order.** Of the pairs of groups that truly differ by more than 5 points, the model has
+  the right one ahead in 98% for parties, 99% for age groups, 98% for education levels and 90% for race groups
+  (measured on the 48 development questions).
+- **This is what fine-tuning taught it.** Before fine-tuning, the same model through the same pipeline has no party
+  pattern: a who error of 12.6, where giving every party the same answer gives 12.9. After: 3.6. It is closer than the
+  model before fine-tuning for 21 of the 22 single groups (each party, race, age band, education level, gender, region).
+- **It holds across subjects and across test sets.** It is ahead of the best baseline in all four blocks of questions
+  (by 2.1 to 6.6 points), and the 48 questions used during development give the same picture (10.3 points for the
+  parties, who error 3.9, right party ahead on 47 of 47).
+- **It makes a small real sample go further.** Given real answers by party, about 80 interviews with the model give
+  party results as exact as about 165 interviews without it (simulated on held-out questions).
+- **It reads the question, not the layout.** With the answer options in reverse order the error is the same (11.4
+  against 11.8 points), and option names it never trained on move it by under 0.3 points.
+- **It is small and cheap.** An open 3-billion-parameter model with an adapter of 121 MB; one training takes about 80
+  minutes on a free GPU.
+
+## What you can use it for
+
+| Use | How well | |
+|---|---|---|
+| Which party is more in favour of a new proposal | Right on 23 of 24 unseen questions | Yes |
+| Which of two groups (by party, age, education, race) is more in favour | 90 to 99% of the pairs that truly differ by more than 5 points | Yes |
+| A first estimate for a population you define (for example Republicans under 45), with the groups inside it | Single groups are 9 to 11 points off on a new proposal; the comparison between groups is the reliable part. Narrower populations were not scored | As a first estimate |
+| Spreading a small real sample over the groups | About half the interviews for the same accuracy on the parties | Yes |
+| Looking up what CES found for a wording it asked before | The real figure is printed beside the model's answer | Yes |
+| Which of two proposals is the more popular | About 7 in 10 pairs | Roughly |
+| The overall percentage for a new proposal; whether a majority supports it | Not better than a constant guess | Not without real answers (section 5) |
+
+## How it was evaluated
+
+- **On questions the model never saw, held out strictly.** CES asks proposals in blocks under one lead-in. Whole blocks
+  are held out, with every year and every rewording of their proposals, so no near-copy of a test question is in
+  training.
+- **A locked test set, scored once.** Two of the five parts of the questions were set aside until the method was fixed
+  and then scored once, with the expected ranges written down beforehand. They agree with the development questions
+  (10.0 against 10.3 points for the parties; who error 3.6 against 3.9).
+- **Baselines that had the same information.** The same model before fine-tuning, through the same prompt and
+  pipeline; that model with a fitted correction; a constant; a yardstick that knows the overall answer and no
+  pattern; a large model as a reference.
+- **A yardstick for chance.** Two trainings of the same recipe differ by up to 1.4 points for the parties (0.6 on the
+  who error, 1.6 for all adults). A smaller difference is not counted as a finding.
+- **The error split in two:** how popular a proposal is overall, and who differs from whom. This is what shows where
+  the model is strong and where it is not.
+- **Every block and every group on its own,** not only averages: four blocks of questions, 22 single groups, 24
+  party-by-ideology cells.
+- **Checks that the model uses what it is given:** options reversed, other option names, and each person given
+  someone else's description (the model can then no longer tell supporters from opponents).
+- **Recomputed independently.** The headline numbers were reproduced by a second scorer, written from the definitions
+  alone.
 
 Where to read more:
 
+- `RESULTS.md`: every result in tables, by block of questions and group by group, and why the overall level is not learned.
 - `WRITEUP.pdf` (two pages): the approach, the results, how far to trust them, what I would do next.
-- `RESULTS.md`: every result, group by group, why the overall level is not learned, and what did not help.
-- This file: how to use the files.
+- The rest of this file: how to use the files, how it works, and where it falls short (section 5).
 
 ## 1. The files
 
@@ -165,7 +223,7 @@ About this answer:
 **Real answers.** `--real-answers 31 19` (one count per option) are added like further interviews, and the range
 narrows. By party, for a two-option question: `--real-answers-by-party "Democrat=20,5" "Republican=6,14"`.
 
-**In short, how far to trust it** (write-up, sections 4 and 5): for a support/oppose question, trust which party is
+**In short, how far to trust it** (section 5; write-up, sections 4 and 5): for a support/oppose question, trust which party is
 more in favour and the order of groups; for a tick-list, the side of each party only; read the share for all adults
 with its range; do not rely on the percentages of a scale.
 
@@ -304,13 +362,36 @@ Real answers are added to that poll as further interviews.
 **Beside the answer**, by code and never by the model: the kind of question, by exact match of the wording against
 the trained questions; the earlier CES figure for a wording asked before; the sides and the order of groups in words.
 
-## 5. Compute
+## 5. Where it falls short
+
+- **How popular a new proposal is overall.** For all adults, with no group named, the model is 9.2 points off on the
+  24 unseen questions; a constant guess is 11.1 off and the model before fine-tuning 9.8. Two trainings differ by up to
+  1.6, so it is not shown to beat a constant. Its answers stay near the average of what it trained on: they run from 41%
+  to 72% where the truth runs from 16% to 91% (development questions).
+- **Proposals nearly everyone supports.** Letting the government negotiate drug prices has 86% support, with the
+  parties 18 points apart. The model says 66%, with the parties 39 apart.
+- **The worst of the 24.** Prohibiting travel to another state for an abortion has 20% support; the model says 49%.
+- **Scales** (four to eight ordered options) are the weakest kind of question: 19 points.
+- **People whose party and ideology pull apart** (liberal Republicans, very conservative Democrats): worse than before
+  fine-tuning.
+- **A wording CES asked before.** Copying the earlier result is 1.7 points off, the model 3.1.
+- **Why the overall level is not learned.** Who differs from whom is one rule repeated in every question. How popular a
+  proposal is, is one number per question, so for that the training set is about a hundred examples. More in
+  `RESULTS.md`, section 4; what was tried and did not help, section 9.
+- **What the tool does about it.** For all adults it prints a range as wide as a poll of 15 people (it held the truth
+  77% of the time on development questions and 82.5% on the locked ones). It can take in real answers. For a wording
+  asked before it prints the earlier figure.
+- **How much evidence this is.** 72 support/oppose questions in nine blocks of one survey, 24 of them locked; one
+  training per locked part. The published checkpoint is trained on every question, so the scores come from models
+  trained with the tested questions held out.
+
+## 6. Compute
 
 One training of the recipe takes about 80 minutes on one free Kaggle T4 (16 GB; 75 to 86 across the runs). The
 published checkpoint, with 40,000 examples, took 101 minutes. The experiments around it, the locked scoring and the
 final model took 22 GPU sessions in all, on free tiers (Kaggle, Colab and free cloud credit), nothing paid.
 
-## 6. Data and licence
+## 7. Data and licence
 
 No survey data is in this repository: the scripts read the public CES files, which you download yourself (section 3).
 Data: Cooperative Election Study Common Content 2022, 2023 and 2024 (Harvard Dataverse, doi:10.7910/DVN/PR4L8P,
