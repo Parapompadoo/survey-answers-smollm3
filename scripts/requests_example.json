@@ -1,0 +1,8 @@
+[
+  {"id": "asked in CES", "question": "On the issue of gun regulation, do you support or oppose a proposal that would do the following?", "item": "Ban assault rifles", "options": ["Support", "Oppose"]},
+  {"id": "new proposal", "question": "Do you support or oppose each of the following proposals?", "item": "Require solar panels on all newly built homes", "options": ["Support", "Oppose"]},
+  {"id": "one population", "question": "Do you support or oppose each of the following proposals?", "item": "Raise the federal minimum wage to $15 an hour", "options": ["Support", "Oppose"], "population": {"Party": "Republican", "Age": ["18-29", "30-44"]}},
+  {"id": "with real answers", "question": "Do you support or oppose each of the following proposals?", "item": "Require solar panels on all newly built homes", "options": ["Support", "Oppose"], "real_answers": [31, 19]},
+  {"id": "a scale", "question": "Do you approve of the way each is doing their job?", "item": "The U.S. Congress", "options": ["Strongly approve", "Somewhat approve", "Somewhat disapprove", "Strongly disapprove", "Not sure"]},
+  {"id": "a list", "question": "What should the United States do to reduce traffic deaths?", "options": ["Lower speed limits in cities", "Require breath-test ignition locks in all new cars", "Nothing"], "type": "select_all"}
+]

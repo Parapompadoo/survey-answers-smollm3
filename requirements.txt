@@ -1,0 +1,12 @@
+# Python 3.9 or later. transformers >= 4.56 is needed for SmolLM3.
+torch>=2.6
+transformers>=4.56
+peft>=0.17
+safetensors
+pandas>=2.2
+numpy>=2.0
+scipy>=1.13
+pyarrow
+# only for building the question tables from the CES questionnaires (extract_docs.py, build_codebook.py):
+pypdf
+python-docx
