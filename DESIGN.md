@@ -6,10 +6,8 @@ And how the evaluation and the design were reached. The two-page write-up has ro
 
 - An **error** is in percentage points: the distance between the predicted and the true share. "9.2 / 10.3" means all adults, then the parties (the mean over Democrats, Independents and Republicans).
 - **The level** is how popular a proposal is among all adults. **The who error** is the error left for a group once the level is set to the truth: the differences between groups alone.
-- CES asks proposals in **blocks** under one lead-in ("do you support or oppose a proposal that would…"); the write-up calls them grids. A block is always held out of training whole.
-- **The constant** is each group's average answer over the trained questions, the same for every new question. **The corrected baseline** is the same model before fine-tuning, with a linear correction fitted on the trained questions.
-- Unless marked "locked", numbers are from the 48 development questions; some experiments ran on 12 or 36 of them and say so. A few early comparisons used one option order, where the model is at 9.5 / 10.5 in place of 9.2 / 10.3.
-- Two trainings of the same recipe differ by up to 1.6 / 1.4 points, and 0.6 on the who error. A smaller difference counts as none.
+- CES asks proposals in **blocks** under one lead-in (the write-up calls them grids); a block is held out of training whole. **The constant** is each group's average answer over the trained questions. **The corrected baseline** is the model before fine-tuning, with a linear correction fitted on the trained questions.
+- Unless marked "locked", numbers are from the 48 development questions, or from 12 or 36 of them where said. Two trainings of the same recipe differ by up to 1.6 / 1.4 points, and 0.6 on the who error; a smaller difference counts as none.
 
 **In short**
 
@@ -101,7 +99,7 @@ Eleven warning signs that need no truth were tried (the two option orders disagr
 
 **The error measure, and why it never stands alone.** The error is half the summed distance over the options: of 100 people, how many the prediction puts in the wrong box. An average over the options would get easier as options are added: a five-option scale that is 18.8 points off here would read as 7.5. A question asked in several years counts once; counting each year would flatter the result (9.5 in place of 10.0 for the parties, locked). And any average error rewards hedging towards the mean, so the constant is always in the table (11.1 against my 9.2), beside things a constant cannot fake: which party is ahead, the order of groups, how far the answers spread. The truth's own sampling noise is 0.3 points for all adults, so the error is the model's.
 
-**Whole blocks held out.** A block is held out with every year and every rewording of its proposals. Counting reworded proposals once changes little for support/oppose, but on one list where people tick any number of options, the lead over the best baseline shrinks from 1.6 to 0.2, so I claim none there. And an unseen block is not an unseen subject: 39 of the 48 development questions had a question on the same subject in training.
+**Whole blocks held out, and the same proposal counted once.** A block is held out with every year and every rewording of its proposals. On one list where people tick any number of options, counting reworded options once shrinks the lead over the best baseline from 1.6 to 0.2, so I claim none there. And an unseen block is not an unseen subject: 39 of the 48 development questions had a same-subject question in training.
 
 **A locked set, with the rules written first.** Two of five parts were scored once, after the method was fixed.
 
@@ -114,11 +112,9 @@ Eleven warning signs that need no truth were tried (the two option orders disagr
 | A wording asked before comes back within 3 to 5 points | 5.8 | **Failed.** I had written it with support/oppose in mind; most of those questions are scales |
 | "Answers of 65% or more are much less exact" (15.5 against 7.9 in development) | 8.3 against 9.4 | **Did not hold.** Its warning came out of the tool |
 
-**A second yardstick for chance.** Besides two trainings, the blocks of questions were redrawn at random. The lead for the parties over the stronger corrected baseline (3.9) stays between 2.6 and 6.8. The lead for all adults over the constant (1.8) runs from 3.4 better to 0.2 worse: it may be nothing, and I say so.
+**A second yardstick for chance, and a second scorer.** Besides two trainings, the blocks of questions were redrawn at random. The lead for the parties over the stronger corrected baseline (3.9) stays between 2.6 and 6.8. The lead for all adults over the constant (1.8) runs from 3.4 better to 0.2 worse: it may be nothing, and I say so. The locked headline was reproduced to two decimals by a second scorer written from the definitions alone.
 
 **Could the base model have read the results?** CES results were public before its stated knowledge cut-off, so dates cannot exclude it. I tested behaviour instead: before fine-tuning, with its fitted correction, it is no closer than the constant on the questions asked in the earlier years, which it is most likely to have read (11.4 against 11.2, and 12.4 against 11.9). A large model asked from memory follows the true shares at a rank correlation of 0.93; that is what memory looks like.
-
-**Recomputed independently.** The locked headline was reproduced to two decimals by a second scorer written from the definitions alone.
 
 **What I believed and then withdrew.**
 
@@ -140,7 +136,7 @@ For every run that could change the method, the rule that would decide was writt
 - *Decision.* SmolLM3, chosen for who differs from whom. The conclusion written that day: the level of a new proposal will not come from the base model.
 
 **The target is a group's share, not one person's answer**
-- *Reasoning.* Take the prompt that shows only "Party: Republican". Trained on single answers, the model sees it again and again with Support, Oppose, Oppose. The best it can do is say the share, 33%, and every single answer pushes it there with a large random kick. Training on the share gives the same prompt the target 33% directly: the same lowest point of the loss, without the kicks.
+- *Reasoning.* Take the prompt that shows only "Party: Republican". Trained on single answers, the model sees it again and again with Support, Oppose, Oppose; the best it can do is say the share, 33%, and each answer pushes it there with a large random kick. The share as target has the same lowest point of the loss, without the kicks.
 - *Tested.* Against full records with each person's own answer as the target (36 questions).
 - *Result.* The same accuracy on new questions (11.8 and 10.7 for the parties in two trainings, against 11.3). Measurably less noise: 14 to 19% of the training steps hit the gradient cap, against 81%.
 - *Decision.* Kept: no worse, steadier, and one model for a person, a group and everyone. I do not claim it is more accurate.
