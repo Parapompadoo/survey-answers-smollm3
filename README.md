@@ -99,6 +99,7 @@ These are three it gets right. Over all 24, half are within 8 points for the par
 Where to read more:
 
 - `RESULTS.md`: every result in tables, by block of questions and group by group, and why the overall level is not learned.
+- `DESIGN.md`: each design decision with the experiment behind it (why 1,000 built people, why shares as the target, what was tried against each failure).
 - `WRITEUP.pdf` (two pages): the approach, the results, how far to trust them, what I would do next.
 - The rest of this file: how to use the files, how it works, and where it falls short (section 5).
 
@@ -108,6 +109,7 @@ Where to read more:
 |---|---|
 | `WRITEUP.pdf` | The approach, what was found, how far to trust it (two pages). `WRITEUP.md` is the same text as Markdown |
 | `RESULTS.md` | Every result in tables: by block of questions, group by group, by kind of question, the range, what did not help |
+| `DESIGN.md` | Each design decision, the experiment behind it and what it showed; each failure and what was tried against it |
 | The checkpoint (a download, section 2) | The fine-tuned adapter in two forms, and four small files `predict.py` reads |
 | `scripts/predict.py` | **Use the model:** a question and a population in; shares, a range and plain words out |
 | `scripts/requests_example.json` | Six example requests |
