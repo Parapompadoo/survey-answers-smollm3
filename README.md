@@ -58,7 +58,7 @@ These are three it gets right. Over all 24, half are within 8 points for the par
 - **It makes a small real sample go further.** Given real answers by party, about 80 interviews with the model give
   party results as exact as about 165 interviews without it (simulated on held-out questions).
 - **It reads the question, not the layout.** With the answer options in reverse order the error is the same (11.4
-  against 11.8 points), and option names it never trained on move it by under 0.3 points.
+  against 11.8 points), and option names it never trained on move it by 0.3 points or less.
 - **It is small and cheap.** An open 3-billion-parameter model with an adapter of 121 MB; one training takes about 80
   minutes on a free GPU.
 

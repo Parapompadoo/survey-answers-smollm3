@@ -111,7 +111,7 @@ Locked questions; all adults / the parties.
 
 - Tick-list options are answered about as well as support/oppose questions.
 - **Scales are the weakest kind.** A scale with a number of options the model never trained on was about 23 points off in development.
-- A scale is scored here without regard to the order of its options: mistaking "strongly approve" for "somewhat approve" counts like mistaking it for "strongly disapprove". A measure that uses the order was not computed.
+- A scale is scored here without regard to the order of its options: mistaking "strongly approve" for "somewhat approve" counts like mistaking it for "strongly disapprove".
 
 ## 6. A question that was asked before
 
@@ -146,7 +146,8 @@ Simulated on the 48 development questions: n interviews are drawn from the true 
 | All adults: model and sample | 9.2 | 7.6 | 6.1 | 4.8 | 3.5 | 2.6 | 1.8 |
 | All adults: the sample alone | | 11.8 | 7.5 | 5.3 | 3.7 | 2.6 | 1.9 |
 | The parties: model and sample | 10.2 | 8.4 | 6.9 | 5.7 | 4.6 | 3.7 | 2.8 |
-| The parties: the sample alone | | 22.7 | 13.5 | 9.2 | 6.4 | 4.5 | 3.2 |
+| The parties: the sample alone, each party from its own members | | 22.7 | 13.5 | 9.2 | 6.4 | 4.5 | 3.2 |
+| The parties: the sample alone, each party pulled towards the whole sample | | 16.2 | 11.7 | 8.7 | 6.4 | 4.5 | 3.2 |
 
 For all adults the model stops mattering beyond about 100 interviews. For the parties it keeps helping: to reach 5 points takes about 80 interviews with the model and about 165 without. The interviews here are ideal random ones; real, weighted interviews are worth fewer.
 
@@ -156,7 +157,7 @@ Each on development questions, one training unless said.
 
 | Idea | What happened |
 |---|---|
-| 170 further CES questions (media use, life events, votes) as a third of the training | No change on new questions: 9.0 for the parties against 9.6 and 9.2 |
+| About 170 further CES questions (media use, life events, votes) as a third of the training | No change on new questions: 9.0 for the parties against 9.6 and 9.2 |
 | An adapter four times the size (rank 64) | The same training loss and the same errors |
 | Two further facts about a person that can be shown (the 2020 vote, party in seven steps) | About 3 and 1.5 points better for their own groups when shown; with the facts hidden the party pattern got worse (who error 5.3 against 3.6 and 4.2) |
 | A learned summary of a person's other answers, as one more line | Single people gained a little; groups gained nothing |
@@ -173,10 +174,10 @@ Development questions.
 | Check | Result |
 |---|---|
 | The answer options shown in reverse order (the same 1,000 built people) | The same error: 11.4 for the parties against 11.8 |
-| Option names never trained on ("In favor", "Against"), another lead-in, a scale merged into fewer steps | The error moves by under 0.3 points (one part, one training) |
+| Option names never trained on ("In favor", "Against"), another lead-in, a scale merged into fewer steps | The error moves by 0.3 points or less on support/oppose questions and by up to 0.6 on scales (one part, one training) |
 | The question reworded | The answer for all adults moves by 1.9 points on average (7.6 at most; one part, rewordings written by the author) |
 | Each person given another respondent's description | The model can no longer tell supporters from opponents. The chance that it gives a random supporter a higher probability of support than a random opponent is 0.71 to 0.80 with the person's own description, and 0.49 and 0.50 with someone else's (0.5 is a coin flip) |
-| An earlier model, trained with the options always in the survey's order | With the options reversed it failed: its who error rose from 4.6 to 8.3 and 10.4 |
+| An earlier model, trained with the options always in the survey's order | With the options reversed it failed: its who error rose from 4.8 to 8.3 on one part and from 4.3 to 10.4 on another |
 
 So a third of the training examples show the same answer in another form, and the tool asks every question in both option orders and averages them: the two orders still differ by 2.3 points on average.
 
