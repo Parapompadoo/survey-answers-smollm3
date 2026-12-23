@@ -91,7 +91,7 @@ Eleven warning signs that need no truth were tried (the two option orders disagr
 
 ### What I built around the failures
 
-- **A range for the answer for all adults,** as wide as a poll of 15 people. It held the truth 77% of the time in development and 82.5% locked, where 80% is promised. Its tails are too thin: a "90%" range held only 83%, so the tool does not offer one.
+- **A range for the answer for all adults.** The answer is treated as a poll of m people, with m fitted as the number that makes the true answers of held-out questions most likely (it comes out at 15); the range is the middle 80% of the matching Beta distribution, so an answer of 51% gets 35% to 67%. It held the truth 77% of the time in development and 82.5% locked, where 80% is promised. Its tails are too thin: a "90%" range held only 83%, so the tool does not offer one.
 - **Real answers, when there are some.** With 50 interviews the error for the parties is 5.7, against 8.7 for the best use of the sample alone. To reach 5 points takes about 80 interviews with the model and about 165 without (simulated, with ideal random interviews).
 - **The earlier result for a wording asked before,** printed beside the model's answer.
 
