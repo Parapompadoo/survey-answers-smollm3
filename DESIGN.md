@@ -5,7 +5,7 @@ And how the evaluation and the design were reached. The two-page write-up has ro
 **Words and numbers used here**
 
 - An **error** is in percentage points: the distance between the predicted and the true share. "9.2 / 10.3" means all adults, then the parties (the mean over Democrats, Independents and Republicans).
-- **The level** is how popular a proposal is among all adults. **The who error** is the error left for a group once the level is set to the truth: the differences between groups alone.
+- **The level** is how popular a proposal is among all adults. **The who error** is the error left for a group once the level is set to the truth (every group is moved by the same shift on the logit scale, the one that takes the predicted answer for all adults to the true one): the differences between groups alone.
 - CES asks proposals in **blocks** under one lead-in (the write-up calls them grids); a block is held out of training whole. **The constant** is each group's average answer over the trained questions. **The corrected baseline** is the model before fine-tuning, with a linear correction fitted on the trained questions.
 - Unless marked "locked", numbers are from the 48 development questions, or from 12 or 36 of them where said. Two trainings of the same recipe differ by up to 1.6 / 1.4 points, and 0.6 on the who error; a smaller difference counts as none.
 
@@ -92,7 +92,7 @@ Eleven warning signs that need no truth were tried (the two option orders disagr
 ### What I built around the failures
 
 - **A range for the answer for all adults.** The answer is treated as a poll of m people, with m fitted as the number that makes the true answers of held-out questions most likely (it comes out at 15); the range is the middle 80% of the matching Beta distribution, so an answer of 51% gets 35% to 67%. It held the truth 77% of the time in development and 82.5% locked, where 80% is promised. Its tails are too thin: a "90%" range held only 83%, so the tool does not offer one.
-- **Real answers, when there are some.** With 50 interviews the error for the parties is 5.7, against 8.7 for the best use of the sample alone. To reach 5 points takes about 80 interviews with the model and about 165 without (simulated, with ideal random interviews).
+- **Real answers, when there are some,** are added to that poll as further interviews; given by party, each party is corrected by its own respondents. With 50 interviews the error for the parties is 5.7, against 8.7 for the best use of the sample alone. To reach 5 points takes about 80 interviews with the model and about 165 without (simulated, with ideal random interviews).
 - **The earlier result for a wording asked before,** printed beside the model's answer.
 
 ## Part 2. How the evaluation was kept honest
